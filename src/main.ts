@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildCampus, buildFloor, buildRoof, setDoors } from './architecture.ts'
 import { Population } from './agents.ts'
+import { loadAssets } from './assets.ts'
 import { FLOOR_HEIGHT, FLOORS, LIFT_X, ROOM, type Room } from './layout.ts'
 import { nearestSlab } from './picking.ts'
 import { Hospital, ROLE, START_MINUTE, STEP, type Agent } from './simulation.ts'
@@ -11,7 +12,8 @@ const byId = <E extends HTMLElement = HTMLElement>(id: string) => document.getEl
 type Mode = 'cutaway' | 'exploded' | 'exterior'
 type Selection = { agent: Agent } | { room: Room }
 
-function start() {
+async function start() {
+  const assets = await loadAssets()
   const viewport = byId('viewport')
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.55))
@@ -53,7 +55,7 @@ function start() {
   gridMaterial.transparent = true; gridMaterial.opacity = .17; gridMaterial.depthWrite = false
   grid.position.y = -5.71; scene.add(grid)
 
-  const floorVisuals = FLOORS.map((_, f) => buildFloor(f))
+  const floorVisuals = FLOORS.map((_, f) => buildFloor(f, assets))
   floorVisuals.forEach(f => scene.add(f.group))
   const campus = buildCampus()
   scene.add(campus.group)
@@ -338,11 +340,9 @@ function start() {
   })
 }
 
-try {
-  start()
-} catch (error) {
+start().catch(error => {
   console.error(error)
   const node = byId('error')
   node.hidden = false
   node.textContent = 'This browser could not start the 3D hospital. Try a browser with WebGL 2 and hardware acceleration enabled.'
-}
+})
