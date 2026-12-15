@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#e5eeea">
+    <meta name="description" content="Explore Atrium Hospital, a living architectural simulation of coordinated care and physical AI.">
+    <title>Atrium Hospital — The Hospital of the Future</title>
+  </head>
+  <body>
+    <main id="experience">
+      <div id="viewport" aria-label="Interactive three-dimensional model of Atrium Hospital"></div>
+      <header class="identity">
+        <svg aria-hidden="true" class="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="10"/><path d="M12 27 20 11l8 16M15.4 22h9.2M20 24v6"/></svg>
+        <div><p class="kicker">HOSPITAL OF THE FUTURE</p><h1>Atrium Hospital</h1></div>
+      </header>
+      <div class="clock"><i></i><span id="clock">08:24</span><span class="clock-caption">SIM LOCAL</span></div>
+      <nav class="floors" aria-label="Floors">
+        <p class="kicker floor-heading">EXPLORE <span>LEVELS</span></p>
+        <div id="floor-items"></div>
+      </nav>
+      <div class="legend"><span>01 / DIGITAL TWIN</span><p id="legend-title">Building overview</p><p class="hint">Drag to orbit · Scroll to zoom · Select to inspect</p></div>
+      <section class="inspector" id="inspector" aria-label="Selection details" hidden>
+        <button type="button" class="dismiss" id="dismiss" aria-label="Close inspection">×</button>
+        <p class="kicker" id="inspect-category"></p>
+        <h2 id="inspect-title"></h2>
+        <p id="inspect-detail"></p>
+        <p class="inspect-status"><i></i><span id="inspect-status"></span></p>
+        <p id="inspect-extra"></p>
+        <button type="button" class="follow" id="follow">Follow agent</button>
+      </section>
+      <div class="toolbar" aria-label="Simulation controls">
+        <div class="views" aria-label="Building view">
+          <button type="button" data-view="cutaway" aria-pressed="true" title="Cutaway mode">Cutaway</button>
+          <button type="button" data-view="exploded" aria-pressed="false" title="Exploded mode">Exploded</button>
+          <button type="button" data-view="exterior" aria-pressed="false" title="Exterior mode">Exterior</button>
+        </div>
+        <span class="separator"></span>
+        <button type="button" id="pause" title="Pause simulation" aria-label="Pause simulation">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M6 4v10M12 4v10"/></svg>
+        </button>
+        <button type="button" id="speed" title="Change simulation speed" aria-label="Change simulation speed">1×</button>
+        <button type="button" id="reset" title="Reset camera" aria-label="Reset camera">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M14.8 6.9A6 6 0 1 1 9 3m5.8.5v3.9h-4"/></svg>
+        </button>
+      </div>
+      <noscript>This simulation requires JavaScript and WebGL 2.</noscript>
+      <div id="error" hidden></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
