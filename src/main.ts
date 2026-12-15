@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildCampus, buildFloor, buildRoof, setDoors } from './architecture.ts'
 import { Population } from './agents.ts'
 import { FLOOR_HEIGHT, FLOORS, LIFT_X, ROOM, type Room } from './layout.ts'
+import { nearestSlab } from './picking.ts'
 import { Hospital, ROLE, START_MINUTE, STEP, type Agent } from './simulation.ts'
 import './style.css'
 
@@ -210,7 +211,8 @@ function start() {
     const { width, height, left, top } = renderer.domElement.getBoundingClientRect()
     mouse.set((e.clientX - left) / width * 2 - 1, 1 - (e.clientY - top) / height * 2)
     picker.setFromCamera(mouse, camera)
-    let room: Room | undefined, agent: Agent | undefined, distance = Infinity
+    let room: Room | undefined, agent: Agent | undefined
+    let distance = nearestSlab(picker.ray, floorY, visible)
     for (let i = 0; i < floorY.length; i++) {
       if (!visible[i]) continue
       for (const r of FLOORS[i].rooms) {
