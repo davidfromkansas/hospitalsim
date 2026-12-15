@@ -50,3 +50,15 @@ test('inpatient discharge waits until the nurse has finished the bedside check',
   assert(nurseAttended)
   assert(turnoverStarted)
 })
+
+test('different patients can request concurrent checks in the same triage room', () => {
+  const h = new Hospital()
+  let subjects = []
+  for (let i = 0; i < 1800 && subjects.length < 2; i++) {
+    h.step()
+    subjects = h.tasks.filter(t => t.target === 'triage' && t.job === 'bedside check').map(t => t.subject)
+  }
+  assert.equal(subjects.length, 2)
+  assert.equal(new Set(subjects).size, 2)
+  assert(subjects.every(id => h.agents.some(a => a.id === id && a.kind === 'patient')))
+})

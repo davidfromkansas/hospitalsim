@@ -25,6 +25,7 @@ interface Task {
   ready: number
   stage: 'pickup' | 'delivery' | 'handoff' | 'complete'
   stock?: Stock
+  subject?: string
 }
 interface Ward {
   state: RoomState
@@ -161,10 +162,10 @@ export class Hospital {
     if (this.events.length > 40) this.events.pop()
   }
 
-  private request(job: Job, target: string, from: string, to: string, priority: number, wait = 0, stock?: Stock) {
-    if (this.tasks.some(t => t.job === job && t.target === target)) return
+  private request(job: Job, target: string, from: string, to: string, priority: number, wait = 0, stock?: Stock, subject?: string) {
+    if (this.tasks.some(t => t.job === job && t.target === target && t.subject === subject)) return
     this.tasks.push({ id: ++this.next, job, role: taskRole[job], target, from, to, priority,
-      ready: this.time + wait, stage: 'pickup', stock })
+      ready: this.time + wait, stage: 'pickup', stock, subject })
   }
 
   private travel(a: Agent, target: Point) {
@@ -241,7 +242,7 @@ export class Hospital {
         or.state = 'Recovering patient'
         or.due = this.time + 10
         or.cases++
-        this.request('bedside check', 'recovery', 'recovery', 'recovery', 7)
+        this.request('bedside check', 'recovery', 'recovery', 'recovery', 7, 0, undefined, `${id}-case-${or.cases}`)
         this.log(`${ROOM[id].name} · recovery team alerted`)
       } else if (or.state === 'Recovering patient') {
         or.state = 'Turnover'
@@ -268,7 +269,7 @@ export class Hospital {
         : t.job === 'bedside check' ? 'Attending at bedside' : `Working · ${t.job}`
     } else {
       if (t.job === 'medication' && this.wards[t.target]) this.wards[t.target].deliveries++
-      if (t.job === 'medication') this.request('bedside check', t.target, t.target, t.target, 6)
+      if (t.job === 'medication') this.request('bedside check', t.target, t.target, t.target, 6, 0, undefined, this.wards[t.target]?.patient)
       if (t.job === 'soiled linen') this.request('clean room', t.target, t.target, t.target, 7)
       if (t.job === 'clean room') {
         this.wards[t.target].state = 'Awaiting fresh linen'
@@ -308,7 +309,7 @@ export class Hospital {
         this.go(a, roomPoint('triage'), 'Checking in · triage')
         break
       case 'triage':
-        this.request('bedside check', 'triage', 'triage', 'triage', 5)
+        this.request('bedside check', 'triage', 'triage', 'triage', 5, 0, undefined, a.id)
         a.journey = 'imaging'
         this.go(a, roomPoint('prep'), 'Going to diagnostic imaging')
         a.delay = 7
