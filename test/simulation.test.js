@@ -34,3 +34,19 @@ test('discharge, turnover, clinical lift and admission form a recurring loop', (
   assert(h.events.length <= 40)
   assert(h.agents.every(a => Number.isFinite(a.floor + a.x + a.z)))
 })
+
+test('inpatient discharge waits until the nurse has finished the bedside check', () => {
+  const h = new Hospital()
+  let nurseAttended = false
+  let turnoverStarted = false
+  for (let i = 0; i < 1800; i++) {
+    h.step()
+    if (h.agents.some(a => a.job?.job === 'bedside check' && a.job.target === '401' && a.activity === 'Attending at bedside')) {
+      assert.equal(h.wards['401'].state, 'Occupied')
+      nurseAttended = true
+    }
+    turnoverStarted ||= h.wards['401'].state === 'Vacant · soiled'
+  }
+  assert(nurseAttended)
+  assert(turnoverStarted)
+})

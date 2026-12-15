@@ -212,7 +212,8 @@ export class Hospital {
     for (const [id, w] of Object.entries(this.wards)) {
       if (w.state !== 'Occupied') continue
       const medPending = this.tasks.some(t => t.target === id && t.job === 'medication')
-      if (this.time >= w.dischargeAt && !medPending) {
+      const bedsidePending = this.tasks.some(t => t.target === id && t.job === 'bedside check')
+      if (this.time >= w.dischargeAt && !medPending && !bedsidePending) {
         const a = this.agents.find(a => a.id === w.patient)
         if (!a) continue
         w.state = 'Vacant · soiled'
