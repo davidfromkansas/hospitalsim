@@ -187,11 +187,6 @@ function start() {
     follow = selection.agent
     followButton.textContent = 'Stop following'
     followButton.setAttribute('aria-pressed', 'true')
-    if (floor >= 0) {
-      floor = -1
-      floorButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === 0)))
-      byId('legend-title').textContent = 'Building overview'
-    }
     const center = population.pickables.find(p => p.agent === follow)!.center
     nextTarget.copy(center)
     nextCamera.copy(center).add(new T.Vector3(7.9, 7.3, 9.1))
@@ -284,30 +279,32 @@ function start() {
       while (elapsed >= STEP) { sim.step(); elapsed -= STEP }
     }
     const blend = 1 - Math.exp(-dt * 7)
+    const alpha = paused ? 1 : elapsed / STEP
+    const focusedFloor = follow ? Math.round(T.MathUtils.lerp(follow.previousFloor, follow.floor, alpha)) : floor
     plane.position.y = T.MathUtils.lerp(plane.position.y, mode === 'exploded' ? -8 : -5.75, blend)
     shadow.position.y = plane.position.y + .02
     grid.position.y = plane.position.y + .04
     floorVisuals.forEach((v, f) => {
       floorY[f] = T.MathUtils.lerp(floorY[f], floorHeight(f), blend)
       v.group.position.y = floorY[f]
-      visible[f] = floor < 0 ? mode !== 'exterior' || f !== 0 : floor === f
+      visible[f] = focusedFloor < 0 ? mode !== 'exterior' || f !== 0 : focusedFloor === f
       v.group.visible = visible[f]
       v.frontage.visible = mode === 'exterior'
       if (v.group.visible) setDoors(v, sim.doors)
     })
     roof.visible = mode === 'exterior'
     roof.position.y = floorY.at(-1)! + FLOOR_HEIGHT
-    campus.group.visible = floor === 1 || (floor < 0 && mode !== 'exploded')
+    campus.group.visible = focusedFloor === 1 && !follow || (focusedFloor < 0 && mode !== 'exploded')
     campus.group.position.y = floorY[1]
     const shuttle = (sim.time + 32) % 150
     campus.ambulance.position.x = -7.45 + Math.max(0, 1 - shuttle / 16) * -17 + Math.max(0, Math.min(1, (shuttle - 90) / 20)) * 27
     for (const key of ['service', 'public'] as const) {
       const f = sim.lifts[key].floor, lift = lifts[key]
-      lift.visible = mode !== 'exterior' && (floor < 0 || Math.round(f) === floor)
+      lift.visible = mode !== 'exterior' && (focusedFloor < 0 || Math.round(f) === focusedFloor)
       lift.position.set(LIFT_X[key], heightAt(f) + .078, 0)
     }
     population.group.visible = mode !== 'exterior'
-    if (population.group.visible) population.update(floorY, visible, paused ? 1 : elapsed / STEP, sim.time)
+    if (population.group.visible) population.update(floorY, visible, alpha, sim.time)
     if (follow) {
       const anchor = population.pickables.find(p => p.agent === follow)!.center
       if (anchor.y > -50) {
